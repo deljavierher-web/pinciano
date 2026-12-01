@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calculadora de surebets y cobertura por límite (gratis)</title>
+    <title>Calculadora de surebets, freebets (SNR) y middles (gratis)</title>
     <meta
       name="description"
-      content="Calculadora gratuita de surebets de 2 vías sin registro: reparte el importe, recalcula si una casa te limita el máximo y redondea a euros enteros. +18."
+      content="Calculadora gratuita sin registro para surebets de 2 vías, conversión de freebets (SNR) a dinero real y middles de doble acierto, con cobertura por límite y redondeo a euros. +18."
     />
     <link rel="canonical" href="https://pinciano.es/calculadora" />
     <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="Calculadora de surebets y cobertura por límite (gratis)" />
+    <meta property="og:title" content="Calculadora de surebets, freebets (SNR) y middles (gratis)" />
     <meta
       property="og:description"
-      content="Calculadora gratuita de surebets de 2 vías sin registro: reparte el importe, recalcula si una casa te limita el máximo y redondea a euros enteros. +18."
+      content="Calculadora gratuita sin registro para surebets de 2 vías, conversión de freebets (SNR) a dinero real y middles de doble acierto, con cobertura por límite y redondeo a euros. +18."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://pinciano.es/calculadora" />
@@ -150,9 +150,9 @@
         <div class="container">
           <div class="calc-page-head">
             <div>
-              <span class="kicker">Calculadora 2 vías · Margen M &lt; 1</span>
-              <h1>Reparto por <em>límite de casa</em> o capital total.</h1>
-              <p class="muted-copy">
+              <span class="kicker" id="calc-hero-kicker">Calculadora 2 vías · Margen M &lt; 1</span>
+              <h1 id="calc-hero-title">Reparto por <em>límite de casa</em> o capital total.</h1>
+              <p class="muted-copy" id="calc-hero-desc">
                 Escribe el máximo permitido en la casa restrictiva para calcular al instante la cobertura exacta en la contrapartida, o fija un capital total.
               </p>
             </div>
@@ -162,7 +162,7 @@
           <!-- Context banner when opened from encrypted Telegram alert URL (?s=...) -->
           <div class="signal-context-banner" id="signal-banner" hidden>
             <div class="signal-context-main">
-              <span class="signal-context-badge">Señal cargada</span>
+              <span class="signal-context-badge" id="signal-context-badge">Señal cargada</span>
               <strong id="signal-event-title">Partido</strong>
               <span class="signal-context-meta" id="signal-event-meta"></span>
             </div>
@@ -174,6 +174,39 @@
           </div>
 
           <div class="calc-workspace">
+            <div class="calc-mode-tabs" role="tablist" aria-label="Modalidad de la calculadora">
+              <button
+                type="button"
+                class="calc-mode-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-calc-type="surebet"
+              >
+                <span>Surebet</span>
+                <span class="tab-sub">2 vías</span>
+              </button>
+              <button
+                type="button"
+                class="calc-mode-tab"
+                role="tab"
+                aria-selected="false"
+                data-calc-type="freebet"
+              >
+                <span>Freebet</span>
+                <span class="tab-sub">SNR</span>
+              </button>
+              <button
+                type="button"
+                class="calc-mode-tab"
+                role="tab"
+                aria-selected="false"
+                data-calc-type="middle"
+              >
+                <span>Middle</span>
+                <span class="tab-sub">Doble acierto</span>
+              </button>
+            </div>
+
             <div class="calc-controls-top">
               <div class="mode-status-group">
                 <span class="mode-pill" id="mode-pill">Modo: Capital total</span>
@@ -185,7 +218,7 @@
               <label class="round-toggle">
                 <input type="checkbox" id="round-toggle" checked />
                 <span class="toggle-track" aria-hidden="true"></span>
-                <span>Redondear contrapartida a 1 €</span>
+                <span id="round-toggle-lbl">Redondear contrapartida a 1 €</span>
               </label>
             </div>
 
@@ -204,7 +237,7 @@
 
                     <div class="leg-fields-row">
                       <label class="field">
-                        <span>Cuota 1</span>
+                        <span id="odd-a-lbl">Cuota 1</span>
                         <input
                           id="odd-a"
                           type="text"
@@ -215,7 +248,7 @@
                         />
                       </label>
                       <label class="field">
-                        <span>Apuesta / Máx. (€)</span>
+                        <span id="stake-a-lbl">Apuesta / Máx. (€)</span>
                         <input
                           id="stake-a"
                           type="text"
@@ -241,7 +274,7 @@
 
                     <div class="leg-fields-row">
                       <label class="field">
-                        <span>Cuota 2</span>
+                        <span id="odd-b-lbl">Cuota 2</span>
                         <input
                           id="odd-b"
                           type="text"
@@ -252,7 +285,7 @@
                         />
                       </label>
                       <label class="field">
-                        <span>Apuesta / Máx. (€)</span>
+                        <span id="stake-b-lbl">Apuesta / Máx. (€)</span>
                         <input
                           id="stake-b"
                           type="text"
@@ -271,7 +304,7 @@
                 <div class="bankroll-bar-card">
                   <div class="bankroll-input-wrap">
                     <label class="field-inline">
-                      <span>Capital total (€)</span>
+                      <span id="bankroll-lbl">Capital total (€)</span>
                       <input
                         id="bankroll"
                         type="text"
@@ -280,14 +313,14 @@
                         value="100"
                       />
                     </label>
-                    <div class="bank-presets-btns">
+                    <div class="bank-presets-btns" id="bank-presets-btns">
                       <button type="button" class="mini-chip" data-bank="50">50 €</button>
                       <button type="button" class="mini-chip active" data-bank="100">100 €</button>
                       <button type="button" class="mini-chip" data-bank="250">250 €</button>
                       <button type="button" class="mini-chip" data-bank="500">500 €</button>
                     </div>
                   </div>
-                  <span class="bankroll-bar-note">
+                  <span class="bankroll-bar-note" id="bankroll-bar-note">
                     Si introduces un límite en Casa 1 o Casa 2, el capital total se recalcula solo.
                   </span>
                 </div>
@@ -306,22 +339,22 @@
 
                 <div class="res-metrics">
                   <div class="res-metric-box">
-                    <span>Margen (M)</span>
+                    <span id="res-m-lbl">Margen (M)</span>
                     <strong id="res-m" class="mono">0.8482</strong>
                   </div>
                   <div class="res-metric-box">
-                    <span>ROI teórico</span>
+                    <span id="res-roi-lbl">ROI teórico</span>
                     <strong id="res-roi" class="mono accent">+17.89%</strong>
                   </div>
                   <div class="res-metric-box">
-                    <span>Neto mínimo</span>
+                    <span id="res-min-net-lbl">Neto mínimo</span>
                     <strong id="res-min-net" class="mono accent">+17.00 €</strong>
                   </div>
                 </div>
 
                 <div class="alloc-wrap">
                   <div class="alloc-head">
-                    <span>Reparto de capital</span>
+                    <span id="alloc-head-lbl">Reparto de capital</span>
                     <span class="mono" id="res-total-stake">Total invertido: 100 €</span>
                   </div>
                   <div class="alloc-bar" id="alloc-bar" aria-hidden="true">
@@ -331,6 +364,7 @@
                 </div>
 
                 <div class="res-legs" id="res-legs"></div>
+                <div class="res-double-hit" id="res-double-hit" hidden></div>
 
                 <div class="formula-share-row">
                   <code id="live-formula-text" class="formula-inline">
@@ -359,21 +393,21 @@
               </div>
             </div>
 
-            <!-- QUICK PRESETS (SOLO +12% CON CASAS GRANDES) -->
+            <!-- QUICK PRESETS -->
             <div class="preset-wrap">
-              <span class="preset-label">Ejemplos reales (+12%)</span>
+              <span class="preset-label">Ejemplos rápidos</span>
               <div class="preset-row">
                 <button type="button" class="preset-btn" data-preset="limit">
                   Límite 30 € · Winamax/Bet365
                 </button>
                 <button type="button" class="preset-btn" data-preset="football">
-                  Fútbol · Bet365 (+17.89%)
+                  Surebet · Bet365 (+17.89%)
                 </button>
-                <button type="button" class="preset-btn" data-preset="nba">
-                  NBA · Betfair (+17.44%)
+                <button type="button" class="preset-btn" data-preset="freebet">
+                  Freebet 10 € · SNR (~80%)
                 </button>
-                <button type="button" class="preset-btn" data-preset="winamax">
-                  Córners · Winamax (+13.70%)
+                <button type="button" class="preset-btn" data-preset="middle">
+                  Middle 20 € · Doble acierto
                 </button>
                 <button type="button" class="preset-btn" data-preset="none">
                   Sin surebet (1.90 / 1.95)
@@ -385,11 +419,13 @@
           <div class="calc-guides-strip" aria-label="Guías relacionadas con el cálculo">
             <span class="calc-guides-label">Guías prácticas</span>
             <div class="calc-guides-links">
-              <a href="/guias/como-calcular-una-surebet" class="inline-link">Fórmula de la surebet y cómo interpretar M &lt; 1</a>
+              <a href="/guias/como-calcular-una-surebet" class="inline-link">Fórmula de la surebet (M &lt; 1)</a>
               <span aria-hidden="true">·</span>
-              <a href="/guias/apuesta-maxima-limitada-como-recalcular" class="inline-link">Cómo recalcular la otra pata si una casa te limita el importe</a>
+              <a href="/guias/convertir-freebet-en-dinero-real" class="inline-link">Cómo convertir una freebet (SNR) en dinero real</a>
               <span aria-hidden="true">·</span>
-              <a href="/guias/evitar-limitaciones-casas-de-apuestas" class="inline-link">Por qué limitan las casas y qué hacer</a>
+              <a href="/guias/middle-apuestas-que-es" class="inline-link">Qué es una middle de doble acierto</a>
+              <span aria-hidden="true">·</span>
+              <a href="/guias/apuesta-maxima-limitada-como-recalcular" class="inline-link">Recalcular si te limitan el importe</a>
             </div>
           </div>
         </div>

@@ -204,10 +204,87 @@
     };
   }
 
+  function evaluateFreebetSNR(opts) {
+    const o1 = Number(opts.oddA);
+    const o2 = Number(opts.oddB);
+    const freebet = Number(opts.freebet);
+    const roundTo = opts.roundTo ? 1 : 0;
+
+    if (
+      !Number.isFinite(o1) ||
+      o1 <= 1.0 ||
+      !Number.isFinite(o2) ||
+      o2 <= 1.0 ||
+      !Number.isFinite(freebet) ||
+      freebet <= 0
+    ) {
+      return null;
+    }
+
+    const fbReturn = round2(freebet * (o1 - 1.0));
+    const exactHedge = fbReturn / o2;
+    const hedgeStake = roundStake(exactHedge, roundTo);
+
+    // Si gana la freebet (SNR): cobras freebet*(o1-1) y pierdes la cobertura (hedgeStake)
+    const netA = round2(fbReturn - hedgeStake);
+    // Si gana la cobertura: cobras hedgeStake*o2 - hedgeStake (la freebet no era saldo propio)
+    const hedgeReturn = round2(hedgeStake * o2);
+    const netB = round2(hedgeReturn - hedgeStake);
+    const minNetProfit = Math.min(netA, netB);
+    const conversionPct = (minNetProfit / freebet) * 100.0;
+    const totalOutlay = round2(freebet + hedgeStake);
+
+    return {
+      calcType: 'freebet',
+      freebet: round2(freebet),
+      hedgeStake,
+      exactHedge: round2(exactHedge),
+      minNetProfit,
+      conversionPct,
+      impliedMargin: 1.0 / o1 + 1.0 / o2,
+      legs: [
+        {
+          price: o1,
+          stake: round2(freebet),
+          exactStake: round2(freebet),
+          potentialReturn: fbReturn,
+          netProfit: netA,
+          sharePct: totalOutlay > 0 ? (freebet / totalOutlay) * 100 : 0,
+          isFreebet: true,
+        },
+        {
+          price: o2,
+          stake: hedgeStake,
+          exactStake: round2(exactHedge),
+          potentialReturn: hedgeReturn,
+          netProfit: netB,
+          sharePct: totalOutlay > 0 ? (hedgeStake / totalOutlay) * 100 : 0,
+          isFreebet: false,
+        },
+      ],
+    };
+  }
+
+  function evaluateMiddle(opts) {
+    const base = evaluateTwoWay(opts);
+    if (!base) return null;
+    const doubleReturn = round2(base.legs[0].potentialReturn + base.legs[1].potentialReturn);
+    const doubleNetProfit = round2(doubleReturn - base.totalStake);
+    const doubleRoiPercent = base.totalStake > 0 ? (doubleNetProfit / base.totalStake) * 100.0 : 0;
+    return Object.assign({}, base, {
+      calcType: 'middle',
+      doubleReturn,
+      doubleNetProfit,
+      doubleRoiPercent,
+    });
+  }
+
   return {
     encryptCalcPayload,
     decryptCalcPayload,
     evaluateTwoWay,
+    evaluateFreebetSNR,
+    evaluateMiddle,
     round2,
     roundStake,
   };
